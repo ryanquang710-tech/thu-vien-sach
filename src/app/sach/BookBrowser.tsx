@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffectEvent, useLayoutEffect, useMemo, useState } from "react";
 import BookCover from "@/components/BookCover";
 import Breadcrumb from "@/components/Breadcrumb";
 import LibrarySidebar, { countCategories } from "@/components/LibrarySidebar";
@@ -65,6 +65,14 @@ export default function BookBrowser({
 }: Props) {
   const [query, setQuery] = useState(initialQuery);
   const deferredQuery = useDeferredValue(query);
+
+  // Next giữ lại trạng thái trang này khi sang trang khác, nên mỗi lần mở lại phải lấy từ khoá theo URL mới
+  // (vd tìm "osho", về Trang chủ, rồi tìm từ khác)
+  const syncQueryFromUrl = useEffectEvent(() => setQuery(initialQuery));
+  useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ chạy khi trang được mở lại
+    syncQueryFromUrl();
+  }, []);
 
   const categories = useMemo(() => countCategories(books), [books]);
   const index = useMemo(

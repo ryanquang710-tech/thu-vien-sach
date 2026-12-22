@@ -1,4 +1,4 @@
-import Link from "next/link";
+import CategoryCard from "@/components/CategoryCard";
 import { getBooks, type Book } from "@/lib/books";
 
 export const metadata = { title: "Thể loại | Thư Viện Sách" };
@@ -19,36 +19,9 @@ export default async function CategoriesPage() {
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {categories.map(([name, list]) => {
-          const covers = list.filter((b) => b.cover).slice(0, 3);
-          return (
-            <Link
-              key={name}
-              href={`/sach?tl=${encodeURIComponent(name)}`}
-              className="group flex items-center gap-4 rounded-xl border border-stone-200 bg-white p-4 transition-shadow hover:shadow-md"
-            >
-              {/* 3 bìa sách xếp chồng */}
-              <div className="relative h-20 w-24 shrink-0">
-                {covers.map((b, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={b.id}
-                    src={b.cover!}
-                    alt=""
-                    loading="lazy"
-                    className="absolute top-0 h-20 w-14 rounded object-cover shadow"
-                    style={{ left: i * 16, zIndex: 3 - i, transform: `rotate(${(i - 1) * 4}deg)` }}
-                  />
-                ))}
-                {covers.length === 0 && <div className="h-20 w-14 rounded bg-gradient-to-br from-orange-100 to-amber-200" />}
-              </div>
-              <div className="min-w-0">
-                <p className="font-semibold group-hover:text-orange-600">{name}</p>
-                <p className="text-sm text-stone-500">{list.length} cuốn</p>
-              </div>
-            </Link>
-          );
-        })}
+        {categories.map(([name, list]) => (
+          <CategoryCard key={name} name={name} books={list} />
+        ))}
       </div>
     </section>
   );

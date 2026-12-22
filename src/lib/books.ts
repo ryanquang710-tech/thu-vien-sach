@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 
 export type Book = {
@@ -11,9 +11,10 @@ export type Book = {
   cover: string | null;
   description: string;
   summary: string | null; // tóm tắt sách (Markdown), có thể chưa có
+  createdAt: string; // thời điểm thêm vào kho
 };
 
-export type NewBook = Omit<Book, "id" | "summary">;
+export type NewBook = Omit<Book, "id" | "summary" | "createdAt">;
 
 // node:sqlite trả về object đặc biệt — chép sang object thường để Next lưu cache được
 function toBook(row: Record<string, unknown>): Book {
@@ -26,6 +27,7 @@ function toBook(row: Record<string, unknown>): Book {
     cover: row.cover == null ? null : String(row.cover),
     description: String(row.description ?? ""),
     summary: typeof row.summary === "string" && row.summary.trim() ? row.summary : null,
+    createdAt: String(row.created_at ?? ""),
   };
 }
 
@@ -52,6 +54,35 @@ export async function getCategories(): Promise<string[]> {
   cacheTag("books");
   const rows = db.prepare("SELECT DISTINCT category FROM books ORDER BY category").all();
   return rows.map((r) => String(r.category));
+}
+
+// Số giả ngẫu nhiên nhưng cố định theo chuỗi: cùng một chuỗi luôn ra cùng một số
+export function stableHash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  return (h ^ (h >>> 13)) >>> 0;
+}
+
+// "(Phần 2)", "Tập III"...: không gợi ý tập giữa chừng của một bộ
+const LATER_VOLUME = /(phần|tập|tap|quyển)\s*(0?[2-9]|[1-9]\d|II|III|IV|V|VI+)(?![\p{L}\d])/iu;
+
+// Cuốn gợi ý trong ngày: tự đổi lúc 0 giờ Việt Nam, chỉ chọn sách có cả bìa và tóm tắt.
+export async function getBookOfTheDay(): Promise<Book | null> {
+  "use cache";
+  cacheTag("books");
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 }); // tính lại mỗi giờ để kịp sang ngày mới
+
+  const day = Math.floor((Date.now() + 7 * 3600_000) / 86_400_000);
+  let best: Book | null = null;
+  let bestScore = -1;
+  for (const b of await getBooks()) {
+    if (!b.cover || !b.summary) continue;
+    if (LATER_VOLUME.test(b.title)) continue;
+    const score = stableHash(`${day}:${b.id}`);
+    if (score > bestScore) [best, bestScore] = [b, score];
+  }
+  return best;
 }
 
 // ---------- GHI ----------

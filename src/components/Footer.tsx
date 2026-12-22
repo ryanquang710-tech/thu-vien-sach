@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { contact, emailHref, phoneHref } from "@/data/contact";
 
 // Chân trang kiểu thư viện số: logo lớn bên trái + các cột thông tin, nền sáng
 export default function Footer() {
@@ -28,8 +29,8 @@ export default function Footer() {
         <div>
           <h2 className="font-semibold text-stone-900">Liên hệ</h2>
           <ul className="mt-2 space-y-1">
-            <li>Email: duyquangcdc@gmail.com</li>
-            <li>Điện thoại: 0986 883 249</li>
+            <li>Email: <a href={emailHref} className="hover:text-orange-600">{contact.email}</a></li>
+            <li>Điện thoại: <a href={phoneHref} className="hover:text-orange-600">{contact.phone}</a></li>
           </ul>
         </div>
 
@@ -44,7 +45,7 @@ export default function Footer() {
       </div>
 
       <p className="border-t border-stone-200 py-3 text-center text-xs text-stone-500">
-        © Thư Viện Sách. Nguyễn Duy Quang.
+        © Thư Viện Sách. {contact.owner}.
       </p>
     </footer>
   );
