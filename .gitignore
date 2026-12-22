@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# database SQLite (dữ liệu thật, không đưa lên git)
+/db/
