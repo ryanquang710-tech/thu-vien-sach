@@ -74,6 +74,8 @@ Tên thể loại phải viết **đúng từng chữ** như trong kho, vd `Phá
 | Trang Thể loại | `src/app/the-loai/page.tsx` | Kiểu dáng từng thẻ ở `src/components/CategoryCard.tsx` |
 | Ô bìa sách, khung màu khi thiếu bìa | `src/components/BookCover.tsx` | |
 | Kiểu chữ bài tóm tắt | `src/components/Markdown.tsx` | |
+| Hai mục Tóm tắt, Đọc sách trong trang sách | `src/app/sach/[id]/BookTabs.tsx` | |
+| Trang đọc: cỡ chữ, màu nền | `src/app/sach/[id]/doc/[chuong]/Reader.tsx` | `SIZES`, `THEMES` |
 
 ### Màu và phông chữ
 
@@ -162,6 +164,33 @@ node scripts/import-summaries.mjs db/tom-tat-my-book.json --thu
 ```
 
 Lệnh đầu nạp thêm sách từ danh mục ebook. Lệnh sau gắn tóm tắt cho sách đã có; chữ `--thu` là chạy thử, bỏ đi thì mới ghi thật.
+
+### Nội dung sách (mục Đọc sách)
+
+Nội dung nằm ở file riêng **`db/noi-dung.db`**, tách khỏi kho sách. Mất file này thì nạp lại được từ file ebook. Không có nó, web vẫn chạy, chỉ không có phần đọc.
+
+Nạp nội dung cho **một cuốn đã có trong kho** (chữ cuối là `id` của sách, vd trang `/sach/nha-gia-kim` thì id là `nha-gia-kim`):
+
+```powershell
+node scripts/import-noi-dung.mjs "F:\EBOOK\nha-gia-kim.epub" nha-gia-kim
+```
+
+Nạp **cả danh mục ebook**, cuốn nào đã có nội dung thì bỏ qua:
+
+```powershell
+node scripts/import-noi-dung.mjs "F:\EBOOK\Da phan loai\Thu vien sach.html"
+```
+
+**Gỡ** nội dung một cuốn (sách vẫn còn trong kho):
+
+```powershell
+node scripts/import-noi-dung.mjs --go nha-gia-kim
+```
+
+- Nhận file `.epub`, `.mobi`, `.azw`, `.prc`. Ba loại sau cần cài Calibre. Chưa nhận PDF, và không đọc được file có khoá bản quyền (DRM).
+- `db/ghep-file.json` và `db/ghep-file-2.json` ghi cuốn nào lấy từ file ebook nào. Mất `noi-dung.db` thì nạp danh mục ebook ở trên, rồi chạy thêm `node scripts/import-noi-dung.mjs db/ghep-file.json` và `node scripts/import-noi-dung.mjs db/ghep-file-2.json`.
+- Nạp hoặc gỡ xong thì khởi động lại web. Đang dùng `npm start` thì build lại.
+- Chỗ đang đọc dở, cỡ chữ và màu nền được nhớ riêng trên trình duyệt của từng người.
 
 ---
 
@@ -319,4 +348,5 @@ Web_thu_vien_sach
 ## Trước khi đưa web lên internet
 
 - **Trang Thêm sách đang mở cho mọi người.** Phải có đăng nhập trước.
+- **Đừng chép `db/noi-dung.db` lên máy chủ công khai.** Phần lớn sách còn bản quyền, chỉ nên đọc trong nội bộ. Bỏ file này ra là sách không còn nội dung để đọc nữa.
 - Database là một file trên ổ đĩa, nên cần máy chủ có ổ đĩa lưu lâu dài (VPS). Vercel không giữ được file này, sách mới thêm sẽ mất.

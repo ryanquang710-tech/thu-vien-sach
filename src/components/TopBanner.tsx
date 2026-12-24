@@ -18,7 +18,7 @@ export default async function TopBanner() {
           </span>
           <span className="leading-tight">
             <span className="block text-3xl font-extrabold text-stone-900">Thư Viện Sách</span>
-            <span className="block text-xs tracking-[0.3em] text-orange-600 uppercase">Thư viện số</span>
+            <span className="block text-xs tracking-[0.3em] text-orange-600 uppercase">Nguyễn Quang</span>
           </span>
         </Link>
 

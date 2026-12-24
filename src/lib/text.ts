@@ -10,3 +10,6 @@ export function normalizeText(text: string) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+// Mã của một đoạn trong trang đọc sách, để mở lại đúng chỗ đang đọc dở
+export const blockId = (bookId: string, chapter: number, block: number) => `${bookId}-${chapter}-${block}`;

@@ -2,9 +2,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getBook, getBooks } from "@/lib/books";
+import { getChapterList } from "@/lib/content";
 import BookCover from "@/components/BookCover";
 import Breadcrumb from "@/components/Breadcrumb";
 import Markdown from "@/components/Markdown";
+import ReadButton from "@/components/ReadButton";
+import BookTabs from "./BookTabs";
 import LibrarySidebar, { countCategories } from "@/components/LibrarySidebar";
 
 // Dựng sẵn trang cho các sách đang có lúc build (Next 16 bắt buộc ít nhất 1 mục).
@@ -28,7 +31,8 @@ export default function BookPage({ params }: PageProps<"/sach/[id]">) {
 
 async function BookDetails({ params }: { params: PageProps<"/sach/[id]">["params"] }) {
   const { id } = await params;
-  const [book, all] = await Promise.all([getBook(decodeURIComponent(id)), getBooks()]);
+  const bookId = decodeURIComponent(id);
+  const [book, all, chapters] = await Promise.all([getBook(bookId), getBooks(), getChapterList(bookId)]);
   if (!book) notFound(); // id không tồn tại thì báo 404
 
   const sameCategory = all.filter((b) => b.category === book.category && b.id !== book.id).slice(0, 6);
@@ -62,30 +66,46 @@ async function BookDetails({ params }: { params: PageProps<"/sach/[id]">["params
 
             {book.description && <p className="mt-5 leading-relaxed text-stone-700">{book.description}</p>}
 
-            {book.summary && (
-              <a
-                href="#tom-tat"
-                className="mt-5 inline-block rounded-full bg-orange-500 px-5 py-2 text-sm font-semibold text-white hover:bg-orange-600"
-              >
-                📖 Đọc tóm tắt
-              </a>
+            {chapters.length > 0 && (
+              <div className="mt-5">
+                <ReadButton id={book.id} />
+              </div>
             )}
           </div>
         </div>
 
-        {/* Mục tóm tắt sách */}
-        <section id="tom-tat" className="mt-10 scroll-mt-24 rounded-lg border border-stone-200 bg-white">
-          <h2 className="border-b-2 border-orange-500 px-5 py-3 text-sm font-bold tracking-wide text-stone-800 uppercase">
-            Tóm tắt sách
-          </h2>
-          <div className="px-5 py-4">
-            {book.summary ? (
+        {/* Hai mục: Tóm tắt | Đọc sách. Chưa có tóm tắt mà có nội dung thì mở sẵn mục Đọc sách */}
+        <BookTabs
+          startWithReading={!book.summary && chapters.length > 0}
+          summary={
+            book.summary ? (
               <Markdown text={book.summary} />
             ) : (
               <p className="text-stone-500">Cuốn này chưa có tóm tắt.</p>
-            )}
-          </div>
-        </section>
+            )
+          }
+          reading={
+            chapters.length > 0 ? (
+              <ol className="max-h-[32rem] divide-y divide-stone-100 overflow-y-auto text-sm">
+                {chapters.map((c) => (
+                  <li key={c.n}>
+                    {/* Sách có thể tới vài trăm phần nên không tải trước từng link */}
+                    <Link
+                      href={`/sach/${book.id}/doc/${c.n}`}
+                      prefetch={false}
+                      className="flex gap-3 py-2.5 text-stone-700 hover:text-orange-600"
+                    >
+                      <span className="w-8 shrink-0 text-right text-stone-400">{c.n}</span>
+                      <span className="min-w-0 break-words">{c.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-stone-500">Cuốn này chưa có nội dung để đọc trên web.</p>
+            )
+          }
+        />
       </div>
 
       <LibrarySidebar

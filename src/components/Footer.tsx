@@ -14,7 +14,7 @@ export default function Footer() {
             </span>
             <span className="leading-tight">
               <span className="block text-2xl font-extrabold text-stone-900">Thư Viện Sách</span>
-              <span className="block text-xs tracking-widest text-orange-600 uppercase">Thư viện số</span>
+              <span className="block text-xs tracking-widest text-orange-600 uppercase">Nguyễn Quang</span>
             </span>
           </Link>
         </div>
